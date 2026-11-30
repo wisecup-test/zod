@@ -1,0 +1,48 @@
+---
+version: 2
+name: cross-cutting-v8-memory-snapshotting-retainer-analysis-d34c
+description: "Adoption of node:v8 for Memory Snapshotting and Retainer Analysis: Import Runtime Core Modules Explicit Protocol"
+metadata:
+  actual:
+    adr_id: d34c60e1-d628-4809-85f3-4f1112d8933c
+    status: accepted
+    candidate_group_id: 1b0cbddd-fd24-43ce-b78b-7fbfc0c2583e
+    evidence:
+      source: deep
+  scope:
+    root: packages/bench
+    paths:
+      - memory/**
+---
+
+# Adoption of node:v8 for Memory Snapshotting and Retainer Analysis: Import Runtime Core Modules Explicit Protocol
+
+Scope: applies to `packages/bench/memory/**`.
+
+These rules are ALWAYS ACTIVE for:
+- Memory profiling, heap snapshot generation, and retainer graph traversal within benchmarking suites.
+- Diagnostic memory leak analysis routines requiring runtime engine introspection.
+
+### Rules
+
+- **R-D34C60E1-001** MUST: MUST import runtime core modules using explicit protocol namespace prefixes to distinguish runtime built-in modules from third-party workspace dependencies.
+
+### Verify
+
+- Discover and execute the benchmark test suite from repository configuration manifests to validate heap snapshot capture.
+- Discover and run the project code style and import verification scripts to confirm protocol-prefixed runtime imports.
+
+**Accept when:**
+
+- Memory benchmark suites execute snapshot capture and retainer path traversal without throwing serialization or parsing errors.
+- Static analysis confirms all core runtime modules are imported using protocol namespace prefixes without unmanaged third-party profiler dependencies.
+
+<enforcement>
+Claude Code MUST NOT skip or defer verification.
+- Verified by: Automated continuous integration checks executing repository test and benchmark suites.
+- Verified by: Static linting rules verifying protocol-prefixed imports for core runtime modules.
+- Verified by: Peer code review for all modifications to memory benchmarking and profiling components.
+- Violation handling: Pull requests introducing unapproved external profiling dependencies or un-prefixed core module imports are blocked at continuous integration.
+- Violation handling: Deprecations or broken snapshot parsing logic must be corrected before merging.
+- Exception process: Submit an architectural deviation request detailing why the built-in runtime module is insufficient, backed by benchmark comparison data and approved by the performance engineering team.
+</enforcement>
